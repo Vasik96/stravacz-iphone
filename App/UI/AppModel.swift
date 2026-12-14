@@ -14,6 +14,8 @@ struct Load<Value> {
 final class AppModel {
     var loggedIn = false
     var loading = true
+    /// Signing in with the remembered details at launch.
+    var restoring = true
 
     var username = ""
     var password = ""
@@ -46,6 +48,7 @@ final class AppModel {
     func start() async {
         if started { return }
         started = true
+        defer { restoring = false }
         #if DEBUG
         if !DemoServer.enabled { Notifications.requestPermission() }
         #else
@@ -229,4 +232,11 @@ final class AppModel {
         // Messages need the login id that the account details carry.
         await load(\.messages) { try await repository.fetchMessages() }
     }
+}
+
+/// Runs a load to the end even if SwiftUI cancels the `.task` or `.refreshable` that started it
+/// (switching tabs, the list changing), which would otherwise show up as a failed request.
+@MainActor
+func uncancelled(_ work: @escaping @MainActor () async -> Void) async {
+    await Task { await work() }.value
 }

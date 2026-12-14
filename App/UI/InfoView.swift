@@ -11,9 +11,9 @@ struct InfoView: View {
                 statement
                 messages
             }
-            .refreshable { await model.loadInfo() }
+            .refreshable { await uncancelled { await model.loadInfo() } }
             .navigationTitle(L("info_title"))
-            .task { if model.canteenInfo.isIdle { await model.loadInfo() } }
+            .task { if model.canteenInfo.isIdle { await uncancelled { await model.loadInfo() } } }
         }
     }
 

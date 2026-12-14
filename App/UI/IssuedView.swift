@@ -42,9 +42,9 @@ struct IssuedView: View {
                     ProgressView().controlSize(.large)
                 }
             }
-            .refreshable { await model.loadIssued() }
+            .refreshable { await uncancelled { await model.loadIssued() } }
             .navigationTitle(L("issued_title"))
-            .task { if model.issued.isIdle { await model.loadIssued() } }
+            .task { if model.issued.isIdle { await uncancelled { await model.loadIssued() } } }
         }
     }
 

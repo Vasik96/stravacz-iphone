@@ -37,7 +37,9 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Další týden"].tap()
         // 162 is the second meal of next week's Tuesday.
         let meal = app.buttons["meal-162"]
-        for _ in 0..<6 where !meal.isHittable { app.swipeUp() }
+        // `isHittable` is true even under the floating tab bar, so also check where the row is.
+        let lowest = app.windows.firstMatch.frame.height - 200
+        for _ in 0..<8 where !meal.exists || meal.frame.maxY > lowest { app.swipeUp(velocity: .slow) }
         meal.tap()
         XCTAssertTrue(app.buttons["save"].waitForExistence(timeout: 5))
         shot("03-menu-selected")

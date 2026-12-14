@@ -42,7 +42,7 @@ struct MenuView: View {
                     }
                 }
             }
-            .refreshable { await model.refreshMenu(fresh: true) }
+            .refreshable { await uncancelled { await model.refreshMenu(fresh: true) } }
             .navigationTitle(L("menu_title"))
             .navigationSubtitle(model.userName ?? L("welcome"))
             .toolbar {
@@ -65,7 +65,7 @@ struct MenuView: View {
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal)
-                    .padding(.bottom, 4)
+                    .padding(.bottom, 10)
                 }
             }
             .safeAreaBar(edge: .bottom) { bottomBar }
@@ -294,7 +294,6 @@ private struct DaySection: View {
             }
             .buttonStyle(.plain)
             .disabled(!enabled || model.loading)
-            .opacity(enabled ? 1 : 0.55)
             .accessibilityIdentifier("meal-\(meal.id)")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
 

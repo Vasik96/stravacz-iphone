@@ -30,7 +30,7 @@ struct RootView: View {
         Group {
             if model.loggedIn {
                 MainTabs()
-            } else if model.loading && model.username.isEmpty {
+            } else if model.restoring {
                 ProgressView().controlSize(.large)
             } else {
                 LoginView()
