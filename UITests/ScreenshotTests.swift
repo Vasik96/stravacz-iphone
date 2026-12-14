@@ -12,6 +12,15 @@ final class ScreenshotTests: XCTestCase {
         add(attachment)
     }
 
+    /// Scrolling down collapses the tab bar into a single button; tapping that expands it.
+    @MainActor
+    private func open(_ tab: String, in app: XCUIApplication) {
+        let button = app.tabBars.buttons[tab]
+        if app.tabBars.buttons.count == 1 { app.tabBars.buttons.firstMatch.tap() }
+        _ = button.waitForExistence(timeout: 5)
+        button.tap()
+    }
+
     @MainActor
     func testWalkThrough() {
         let app = XCUIApplication()
@@ -54,22 +63,22 @@ final class ScreenshotTests: XCTestCase {
         app.swipeUp()
         shot("05-menu-holiday")
 
-        // Scrolling down minimized the tab bar; scrolling back up expands it.
-        app.swipeDown()
-        app.tabBars.buttons["Vydáno"].tap()
+        // From here on every screen is independent: collect as many as possible in one run.
+        continueAfterFailure = true
+        open("Vydáno", in: app)
         XCTAssertTrue(app.navigationBars["Vydané obědy"].waitForExistence(timeout: 10))
         shot("06-issued")
-        app.tabBars.buttons["Info"].tap()
+        open("Info", in: app)
         XCTAssertTrue(app.staticTexts["Školní jídelna Ukázková"].waitForExistence(timeout: 10))
         shot("07-info")
         app.swipeUp()
         shot("08-info-statement")
-        app.tabBars.buttons["Nastavení"].tap()
+        open("Nastavení", in: app)
         shot("09-settings")
-        app.buttons["theme"].tap()
+        app.descendants(matching: .any)["theme"].firstMatch.tap()
         app.buttons["Tmavý"].tap()
         shot("10-settings-dark")
-        app.tabBars.buttons["Jídelníček"].tap()
+        open("Jídelníček", in: app)
         shot("11-menu-dark")
     }
 }

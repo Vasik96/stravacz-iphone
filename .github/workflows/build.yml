@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  test:
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -38,6 +38,16 @@ jobs:
         with:
           name: screenshots
           path: out/screenshots
+
+  ipa:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Generate the project
+        run: |
+          brew install xcodegen
+          xcodegen generate
       - name: Build the unsigned IPA
         run: |
           xcodebuild build -project Stravacz.xcodeproj -scheme Stravacz -configuration Release \
