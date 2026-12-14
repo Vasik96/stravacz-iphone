@@ -3,10 +3,23 @@ import UserNotifications
 
 enum Notifications {
     private static let remindedKey = "reminded_dates"
-    private static var center: UNUserNotificationCenter { .current() }
+    /// Calls into the notification service are synchronous XPC in places and can stall for minutes,
+    /// which would freeze the app on the main thread. They all go through this queue, in order.
+    private static let queue = DispatchQueue(label: "notifications", qos: .utility)
+
+    private static func withCenter(_ work: @escaping @Sendable (UNUserNotificationCenter) -> Void) {
+        queue.async { work(.current()) }
+    }
+
+    /// Waits until everything requested so far has been handed to the system.
+    static func flush() async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            queue.async { done.resume() }
+        }
+    }
 
     static func requestPermission() {
-        center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        withCenter { $0.requestAuthorization(options: [.alert, .sound]) { _, _ in } }
     }
 
     static func describe(_ change: ExternalChange) -> String {
@@ -26,7 +39,8 @@ enum Notifications {
         var reminded = UserDefaults.standard.dictionary(forKey: remindedKey) as? [String: Date] ?? [:]
         // Forget past days, and schedules that have not fired yet (they are replaced below).
         reminded = reminded.filter { LocalDay(iso: $0.key).map { $0 >= .today } == true && $0.value <= now }
-        center.removePendingNotificationRequests(withIdentifiers: menu.map { "deadline-\($0.id)" })
+        let identifiers = menu.map { "deadline-\($0.id)" }
+        withCenter { $0.removePendingNotificationRequests(withIdentifiers: identifiers) }
 
         for day in menu {
             let main = day.meals.filter { !$0.isSoup }
@@ -44,7 +58,7 @@ enum Notifications {
     }
 
     static func clearAll() {
-        center.removeAllPendingNotificationRequests()
+        withCenter { $0.removeAllPendingNotificationRequests() }
         UserDefaults.standard.removeObject(forKey: remindedKey)
     }
 
@@ -53,7 +67,8 @@ enum Notifications {
         content.title = title
         content.body = body
         content.sound = .default
-        center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+        withCenter { $0.add(request) }
     }
 }
 
@@ -90,6 +105,8 @@ enum BackgroundCheck {
                 OrderStateStore.save(orderSnapshot(menu))
             }
             Notifications.scheduleDeadlineReminders(menu)
+            // Stay alive until the system has them.
+            await Notifications.flush()
         } catch {
             // The next scheduled refresh tries again.
         }
