@@ -50,6 +50,8 @@ final class ScreenshotTests: XCTestCase {
         app.swipeUp()
         shot("05-menu-holiday")
 
+        // Scrolling down minimized the tab bar; scrolling back up expands it.
+        app.swipeDown()
         app.tabBars.buttons["Vydáno"].tap()
         XCTAssertTrue(app.navigationBars["Vydané obědy"].waitForExistence(timeout: 10))
         shot("06-issued")
