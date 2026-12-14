@@ -22,7 +22,7 @@ jobs:
           runtimes = json.load(sys.stdin)["devices"]
           key = lambda r: [int(n) for n in re.findall(r"\d+", r)]
           for runtime in sorted((r for r in runtimes if ".iOS-" in r), key=key, reverse=True):
-              phones = [d for d in runtimes[runtime] if d["name"].startswith("iPhone")]
+              phones = [d for d in runtimes[runtime] if re.fullmatch(r"iPhone \d+( Pro)?", d["name"])]
               if phones:
                   print(sorted(phones, key=lambda d: d["name"])[-1]["udid"]); break
           ')

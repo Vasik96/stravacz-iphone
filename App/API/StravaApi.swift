@@ -4,7 +4,7 @@ import Foundation
 /// API behavior is undocumented and may change; do not log credentials, SID, or raw responses.
 @MainActor
 final class StravaApi {
-    static let arrayKey = "_array"
+    nonisolated static let arrayKey = "_array"
 
     private let baseURL = "https://app.strava.cz"
     private let timeout: TimeInterval = 30

@@ -22,10 +22,9 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(username.waitForExistence(timeout: 30))
         shot("01-login")
         username.tap()
-        username.typeText("novak")
-        app.secureTextFields["password"].tap()
-        app.secureTextFields["password"].typeText("heslo")
-        app.textFields["canteen"].tap()
+        // Return moves to the next field, as when typing by hand.
+        username.typeText("novak\n")
+        app.secureTextFields["password"].typeText("heslo\n")
         app.textFields["canteen"].typeText("0000")
         app.buttons["sign-in"].tap()
 
