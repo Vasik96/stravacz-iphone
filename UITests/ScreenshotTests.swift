@@ -21,7 +21,11 @@ final class ScreenshotTests: XCTestCase {
         let username = app.textFields["username"]
         XCTAssertTrue(username.waitForExistence(timeout: 30))
         shot("01-login")
-        username.tap()
+        // On a freshly booted simulator the first keyboard can give up before it appears.
+        for _ in 0..<4 {
+            username.tap()
+            if app.keyboards.firstMatch.waitForExistence(timeout: 15) { break }
+        }
         // Return moves to the next field, as when typing by hand.
         username.typeText("novak\n")
         app.secureTextFields["password"].typeText("heslo\n")

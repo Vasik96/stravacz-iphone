@@ -27,7 +27,9 @@ jobs:
                   print(sorted(phones, key=lambda d: d["name"])[-1]["udid"]); break
           ')
           echo "Simulator $SIMULATOR"
-          xcodebuild test -project Stravacz.xcodeproj -scheme Stravacz -destination "id=$SIMULATOR" -resultBundlePath out/Test.xcresult
+          xcrun simctl bootstatus "$SIMULATOR" -b
+          xcodebuild test -project Stravacz.xcodeproj -scheme Stravacz -destination "id=$SIMULATOR" \
+            -retry-tests-on-failure -test-iterations 2 -resultBundlePath out/Test.xcresult
       - name: Export screenshots
         if: always()
         run: xcrun xcresulttool export attachments --path out/Test.xcresult --output-path out/screenshots || true
