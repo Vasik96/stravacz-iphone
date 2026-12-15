@@ -1,0 +1,32 @@
+{
+  "name": "Strava.cz (Vasik96)",
+  "identifier": "com.vasik96.nonweb.stravacz.source",
+  "apps": [
+    {
+      "name": "Strava",
+      "bundleIdentifier": "com.vasik96.nonweb.stravacz",
+      "developerName": "Vasik96",
+      "subtitle": "Jídelníček a obědy ze Strava.cz",
+      "localizedDescription": "Neoficiální klient Strava.cz: jídelníček, objednávání a odhlašování obědů, vydané obědy a účet.",
+      "iconURL": "https://raw.githubusercontent.com/Vasik96/stravacz-iphone/main/App/Resources/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "tintColor": "6750A4",
+      "category": "lifestyle",
+      "versions": [
+        {
+          "version": "1.0.6",
+          "buildVersion": "1",
+          "date": "2026-12-15",
+          "localizedDescription": "iOS verze aplikace Strava.cz.",
+          "downloadURL": "https://github.com/Vasik96/stravacz-iphone/releases/download/v1.0.6/Stravacz.ipa",
+          "size": 494246,
+          "minOSVersion": "26.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}
