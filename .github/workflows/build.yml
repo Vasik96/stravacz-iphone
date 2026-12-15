@@ -1,4 +1,7 @@
 name: Build
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -60,3 +63,18 @@ jobs:
           name: ipa
           path: out/Stravacz.ipa
           if-no-files-found: error
+      - name: Publish the release and the SideStore source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" out/Stravacz.ipa --clobber
+          else
+            gh release create "v$VERSION" out/Stravacz.ipa --title "v$VERSION" --notes "iOS verze aplikace Strava.cz." --target "$GITHUB_SHA"
+          fi
+          python3 -I tools/update_source.py "$VERSION" "$(stat -f %z out/Stravacz.ipa)" "iOS verze aplikace Strava.cz."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps.json
+          git diff --cached --quiet || { git commit -m "SideStore source: v$VERSION"; git pull --rebase -q; git push; }

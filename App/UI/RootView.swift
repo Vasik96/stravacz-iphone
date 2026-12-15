@@ -31,7 +31,7 @@ struct RootView: View {
             if model.loggedIn {
                 MainTabs()
             } else if model.restoring {
-                ProgressView().controlSize(.large)
+                SplashView()
             } else {
                 LoginView()
             }
@@ -60,5 +60,27 @@ struct MainTabs: View {
             Tab(L("nav_settings"), systemImage: "gearshape", value: AppTab.settings) { SettingsView() }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+    }
+}
+
+/// Shown while the app signs in with the remembered details at launch.
+struct SplashView: View {
+    var body: some View {
+        VStack(spacing: 22) {
+            Spacer()
+            Image(systemName: "fork.knife")
+                .font(.system(size: 44, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 96, height: 96)
+                .glassEffect(.regular.tint(.accentColor), in: .rect(cornerRadius: 28))
+            Text(L("slogan"))
+                .font(.largeTitle.bold())
+                .multilineTextAlignment(.center)
+            Spacer()
+            ProgressView().controlSize(.large)
+            Spacer().frame(height: 80)
+        }
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
